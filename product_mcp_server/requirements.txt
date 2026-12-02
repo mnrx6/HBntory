@@ -1,0 +1,5 @@
+mcp
+httpx
+sqlalchemy
+pymysql
+python-dotenv
