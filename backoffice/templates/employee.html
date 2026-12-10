@@ -1,0 +1,70 @@
+{% extends "inventory_layout.html" %}
+{% block title %}{{ branch }} inventory{% endblock %}
+{% block account %}
+  {% if config.EMPLOYEE_LOGOUT_ENDPOINT %}
+    <form method="post" action="{{ url_for(config.EMPLOYEE_LOGOUT_ENDPOINT) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="logout">Sign out</button>
+    </form>
+  {% endif %}
+{% endblock %}
+{% block content %}
+  <h1>{{ branch }} inventory</h1>
+  {% for message in get_flashed_messages() %}
+    <p class="notice" role="status">{{ message }}</p>
+  {% endfor %}
+
+  <section>
+    <h2>Product search</h2>
+    <form method="get" class="actions">
+      <label>Product ID or SKU <input name="product" required></label>
+      <button>Search product</button>
+    </form>
+    {% if lookup %}
+      <div class="result" style="overflow-x: auto">
+        <table aria-label="Product search result">
+          <thead>
+            <tr>
+              <th>Product ID</th><th>Product name</th><th>SKU</th>
+              <th>Price</th><th>Available in {{ branch }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ lookup.id }}</td>
+              <td>{{ lookup.name }}</td>
+              <td>{{ lookup.sku or '—' }}</td>
+              <td>{% if lookup.unit_price is defined and lookup.unit_price is not none %}{{ lookup.unit_price }} {{ lookup.currency }}{% else %}—{% endif %}</td>
+              <td>{{ lookup.quantity }}</td>
+            </tr>
+          </tbody>
+        </table>
+        {% if lookup.description %}<p>{{ lookup.description }}</p>{% endif %}
+      </div>
+    {% endif %}
+  </section>
+  <div class="grid"><section>
+  <h2>Products in stock</h2>
+  <table>
+    <tr><th>Product ID</th><th>Quantity</th></tr>
+    {% for item in items %}
+      <tr>
+        <td><a href="{{ url_for('employee.dashboard', product=item.product_id) }}">{{ item.product_id }}</a></td>
+        <td>{{ item.quantity }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="2">No stock available.</td></tr>
+    {% endfor %}
+  </table>
+
+  </section><section>
+  <h2>Update stock</h2>
+  <form class="stack" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Product ID or SKU <input name="product" required></label>
+    <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
+    <div class="actions"><button name="operation" value="add">Add units</button>
+    <button class="secondary" name="operation" value="remove">Remove units</button></div>
+  </form>
+  </section></div>
+{% endblock %}
