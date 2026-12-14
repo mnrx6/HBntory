@@ -48,3 +48,5 @@ def get_product_details(product_id):
 
     except httpx.RequestError:
         return {"error": "Unable to connect to Product API"}
+
+    
