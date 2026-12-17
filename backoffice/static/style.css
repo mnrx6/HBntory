@@ -23,7 +23,7 @@
         var(--background);
 }
 
-/* Light mode */
+/* Login light mode */
 
 .hb-login.light-mode {
     --background: #f3f2fa;
@@ -34,7 +34,7 @@
     --accent: #6d28d9;
 }
 
-/* Header */
+/* Login header */
 
 .hb-login .login-header {
     display: flex;
@@ -47,7 +47,17 @@
     color: var(--accent);
 }
 
-.hb-login #theme-button {
+.hb-login .title-primary {
+    color: var(--text);
+}
+
+.hb-login .login-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.hb-login #theme-button,
+.hb-login #language-button {
     padding: 10px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -56,7 +66,7 @@
     cursor: pointer;
 }
 
-/* Page layout */
+/* Login layout */
 
 .hb-login .login-layout {
     display: flex;
@@ -131,6 +141,7 @@
     background-color: var(--purple);
     color: white;
     font-size: 16px;
+    cursor: pointer;
 }
 
 .hb-login .login-box button:disabled {
@@ -138,41 +149,17 @@
     opacity: 0.7;
 }
 
-/* Responsive design */
+/* Login error */
 
-@media (max-width: 768px) {
-    .hb-login .login-layout {
-        flex-direction: column;
-        justify-content: center;
-    }
-
-    .hb-login .login-info {
-        text-align: center;
-    }
-
-    .hb-login .login-info h1 {
-        font-size: 34px;
-    }
-}
-/* Language controls */
-
-.hb-login .login-actions {
-    display: flex;
-    gap: 10px;
+.hb-login .login-box .login-error {
+    background-color: #ef444415;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
 }
 
-.hb-login #language-button {
-    padding: 10px 16px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background-color: var(--card);
-    color: var(--text);
-    cursor: pointer;
-}
-
-.hb-login .title-primary {
-    color: var(--text);
-}
 /* Admin dashboard */
 
 .hb-admin-body {
@@ -191,6 +178,8 @@
     background-color: var(--admin-background);
     color: var(--admin-text);
 }
+
+/* Admin light mode */
 
 .hb-admin.light-mode {
     --admin-background: #f3f2f9;
@@ -234,7 +223,7 @@
     color: white;
 }
 
-/* Main content */
+/* Admin header */
 
 .hb-admin .admin-content {
     flex: 1;
@@ -265,12 +254,12 @@
     cursor: pointer;
 }
 
-/* Statistics section */
+/* Admin overview */
 
 .hb-admin .admin-overview {
     background: linear-gradient(135deg, #262044, #352455);
     color: white;
-    padding: 30px;
+    padding: 25px;
 }
 
 .hb-admin .admin-heading {
@@ -278,7 +267,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 15px;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 .hb-admin .add-button {
@@ -289,36 +278,55 @@
     padding: 13px 20px;
 }
 
+/* Statistics cards */
+
 .hb-admin .admin-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 15px;
 }
 
 .hb-admin .stat-card {
-    background-color: var(--admin-card);
-    color: var(--admin-text);
-    padding: 20px;
-    border-radius: 12px;
+    background-color: #7c3aed;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    position: relative;
 }
 
 .hb-admin .stat-card p {
-    font-size: 14px;
+    font-size: 13px;
+    margin: 8px 0;
+    padding-inline-end: 25px;
 }
 
 .hb-admin .stat-card h2 {
-    font-size: 32px;
-    margin: 10px 0;
+    font-size: 28px;
+    margin: 5px 0;
 }
 
-.hb-admin .purple-card {
-    background-color: #7c3aed;
-    color: white;
+.hb-admin .stat-card::after {
+    position: absolute;
+    top: 15px;
+    inset-inline-end: 15px;
+    font-size: 20px;
+    color: #ddd6fe;
 }
 
-.hb-admin .dark-card {
-    background-color: #383058;
-    color: white;
+.hb-admin .stat-card:nth-child(1)::after {
+    content: "👥";
+}
+
+.hb-admin .stat-card:nth-child(2)::after {
+    content: "✓";
+}
+
+.hb-admin .stat-card:nth-child(3)::after {
+    content: "×";
+}
+
+.hb-admin .stat-card:nth-child(4)::after {
+    content: "▦";
 }
 
 /* Workspace */
@@ -422,39 +430,6 @@
     cursor: not-allowed;
 }
 
-/* Responsive design */
-
-@media (max-width: 1000px) {
-    .hb-admin .admin-stats {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .hb-admin {
-        flex-direction: column;
-    }
-
-    .hb-admin .admin-sidebar {
-        width: 100%;
-    }
-
-    .hb-admin .admin-sidebar h2 {
-        margin-bottom: 20px;
-    }
-
-    .hb-admin .admin-header,
-    .hb-admin .admin-heading {
-        flex-wrap: wrap;
-    }
-}
-
-@media (max-width: 480px) {
-    .hb-admin .admin-stats,
-    .hb-admin .filter-options {
-        grid-template-columns: 1fr;
-    }
-}
 /* User form */
 
 .hb-admin .user-form {
@@ -505,13 +480,50 @@
 .hb-admin .form-error {
     color: #dc2626;
 }
-/* Login error */
 
-.hb-login .login-box .login-error {
-    background-color: #ef444415;
-    color: #ef4444;
-    border: 1px solid #ef4444;
-    padding: 10px;
-    border-radius: 6px;
-    font-size: 14px;
+/* Responsive design */
+
+@media (max-width: 1000px) {
+    .hb-admin .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hb-login .login-layout {
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .hb-login .login-info {
+        text-align: center;
+    }
+
+    .hb-login .login-info h1 {
+        font-size: 34px;
+    }
+
+    .hb-admin {
+        flex-direction: column;
+    }
+
+    .hb-admin .admin-sidebar {
+        width: 100%;
+    }
+
+    .hb-admin .admin-sidebar h2 {
+        margin-bottom: 20px;
+    }
+
+    .hb-admin .admin-header,
+    .hb-admin .admin-heading {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .hb-admin .admin-stats,
+    .hb-admin .filter-options {
+        grid-template-columns: 1fr;
+    }
 }
