@@ -1,13 +1,23 @@
-const page = document.querySelector(".hb-login");
+const page = document.querySelector(".hb-login, .hb-admin");
 const themeButton = document.getElementById("theme-button");
 const languageButton = document.getElementById("language-button");
 
 if (page && themeButton && languageButton) {
 
+    const isAdmin = page.classList.contains("hb-admin");
+
     let language = localStorage.getItem("hbntory-language") || "en";
 
-    function updateThemeButton() {
-        if (page.classList.contains("light-mode")) {
+    let theme = localStorage.getItem("hbntory-theme");
+
+    if (!theme) {
+        theme = isAdmin ? "light" : "dark";
+    }
+
+    function updateTheme() {
+        page.classList.toggle("light-mode", theme === "light");
+
+        if (theme === "light") {
             themeButton.textContent =
                 language === "ar" ? "الوضع الداكن" : "Dark Mode";
         } else {
@@ -30,24 +40,26 @@ if (page && themeButton && languageButton) {
             );
         });
 
-        languageButton.textContent = language === "ar" ? "English" : "العربية";
+        languageButton.textContent =
+            language === "ar" ? "English" : "العربية";
 
-        document.title =
-            language === "ar" ? "تسجيل الدخول - HBntory" : "Login - HBntory";
+        if (isAdmin) {
+            document.title =
+                language === "ar" ? "لوحة المدير - HBntory" : "Admin - HBntory";
+        } else {
+            document.title =
+                language === "ar" ? "تسجيل الدخول - HBntory" : "Login - HBntory";
+        }
 
-        updateThemeButton();
+        updateTheme();
     }
 
     themeButton.addEventListener("click", function () {
-        page.classList.toggle("light-mode");
+        theme = theme === "light" ? "dark" : "light";
 
-        if (page.classList.contains("light-mode")) {
-            localStorage.setItem("hbntory-theme", "light");
-        } else {
-            localStorage.setItem("hbntory-theme", "dark");
-        }
+        localStorage.setItem("hbntory-theme", theme);
 
-        updateThemeButton();
+        updateTheme();
     });
 
     languageButton.addEventListener("click", function () {
@@ -58,9 +70,46 @@ if (page && themeButton && languageButton) {
         updateLanguage();
     });
 
-    if (localStorage.getItem("hbntory-theme") === "light") {
-        page.classList.add("light-mode");
+    updateLanguage();
+}
+
+
+/* Employee filters */
+
+const search = document.getElementById("employee-search");
+const branchFilter = document.getElementById("branch-filter");
+const statusFilter = document.getElementById("status-filter");
+
+if (search && branchFilter && statusFilter) {
+
+    const rows = document.querySelectorAll(".admin-table tbody tr");
+
+    function filterEmployees() {
+
+        rows.forEach(function (row) {
+
+            const username = row.dataset.username.toLowerCase();
+
+            const matchesSearch =
+                username.includes(search.value.toLowerCase());
+
+            const matchesBranch =
+                branchFilter.value === "all" ||
+                branchFilter.value === row.dataset.branch;
+
+            const matchesStatus =
+                statusFilter.value === "all" ||
+                statusFilter.value === row.dataset.status;
+
+            row.hidden = !(
+                matchesSearch && matchesBranch && matchesStatus
+            );
+        });
     }
 
-    updateLanguage();
+    search.addEventListener("input", filterEmployees);
+
+    branchFilter.addEventListener("change", filterEmployees);
+
+    statusFilter.addEventListener("change", filterEmployees);
 }

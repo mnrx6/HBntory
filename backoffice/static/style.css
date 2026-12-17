@@ -173,3 +173,345 @@
 .hb-login .title-primary {
     color: var(--text);
 }
+/* Admin dashboard */
+
+.hb-admin-body {
+    margin: 0;
+}
+
+.hb-admin {
+    --admin-background: #0b0d1b;
+    --admin-card: #17182e;
+    --admin-text: #f8fafc;
+    --admin-border: #34324c;
+
+    display: flex;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background-color: var(--admin-background);
+    color: var(--admin-text);
+}
+
+.hb-admin.light-mode {
+    --admin-background: #f3f2f9;
+    --admin-card: #ffffff;
+    --admin-text: #262044;
+    --admin-border: #e5e2ef;
+}
+
+/* Sidebar */
+
+.hb-admin .admin-sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    padding: 25px;
+    background-color: #16142c;
+    color: white;
+    box-sizing: border-box;
+}
+
+.hb-admin .admin-sidebar h2 {
+    margin-bottom: 45px;
+}
+
+.hb-admin .admin-sidebar h2 span {
+    color: #a78bfa;
+}
+
+.hb-admin .admin-sidebar nav p {
+    color: #aaa5c5;
+    font-size: 13px;
+}
+
+.hb-admin .admin-sidebar nav div {
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.hb-admin .nav-active {
+    background-color: #7c3aed;
+    color: white;
+}
+
+/* Main content */
+
+.hb-admin .admin-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.hb-admin .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 25px;
+    background-color: var(--admin-card);
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.hb-admin .admin-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.hb-admin .admin-actions button {
+    padding: 10px 15px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background-color: var(--admin-card);
+    color: var(--admin-text);
+    cursor: pointer;
+}
+
+/* Statistics section */
+
+.hb-admin .admin-overview {
+    background: linear-gradient(135deg, #262044, #352455);
+    color: white;
+    padding: 30px;
+}
+
+.hb-admin .admin-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.hb-admin .add-button {
+    background-color: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+}
+
+.hb-admin .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.hb-admin .stat-card {
+    background-color: var(--admin-card);
+    color: var(--admin-text);
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.hb-admin .stat-card p {
+    font-size: 14px;
+}
+
+.hb-admin .stat-card h2 {
+    font-size: 32px;
+    margin: 10px 0;
+}
+
+.hb-admin .purple-card {
+    background-color: #7c3aed;
+    color: white;
+}
+
+.hb-admin .dark-card {
+    background-color: #383058;
+    color: white;
+}
+
+/* Workspace */
+
+.hb-admin .admin-workspace {
+    padding: 25px;
+}
+
+/* Filters */
+
+.hb-admin .admin-filters {
+    background-color: var(--admin-card);
+    border: 1px solid var(--admin-border);
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.hb-admin .admin-filters input,
+.hb-admin .admin-filters select {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--admin-background);
+    color: var(--admin-text);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.hb-admin .admin-filters input {
+    margin-bottom: 15px;
+}
+
+.hb-admin .filter-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+/* Employees table */
+
+.hb-admin .admin-table {
+    background-color: var(--admin-card);
+    border: 1px solid var(--admin-border);
+    padding: 20px;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.hb-admin table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+}
+
+.hb-admin th,
+.hb-admin td {
+    padding: 16px;
+    text-align: start;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.hb-admin th {
+    background-color: var(--admin-background);
+    color: #8b5cf6;
+    font-size: 14px;
+}
+
+.hb-admin tbody tr:hover {
+    background-color: var(--admin-background);
+}
+
+/* Account status */
+
+.hb-admin .status-active {
+    color: #10b981;
+    background-color: #10b98115;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.hb-admin .status-inactive {
+    color: #f59e0b;
+    background-color: #f59e0b15;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+/* Table actions */
+
+.hb-admin td button {
+    background-color: transparent;
+    color: #8b5cf6;
+    border: 1px solid var(--admin-border);
+    border-radius: 5px;
+    padding: 7px;
+    margin: 3px;
+}
+
+.hb-admin button:disabled {
+    cursor: not-allowed;
+}
+
+/* Responsive design */
+
+@media (max-width: 1000px) {
+    .hb-admin .admin-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .hb-admin {
+        flex-direction: column;
+    }
+
+    .hb-admin .admin-sidebar {
+        width: 100%;
+    }
+
+    .hb-admin .admin-sidebar h2 {
+        margin-bottom: 20px;
+    }
+
+    .hb-admin .admin-header,
+    .hb-admin .admin-heading {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 480px) {
+    .hb-admin .admin-stats,
+    .hb-admin .filter-options {
+        grid-template-columns: 1fr;
+    }
+}
+/* User form */
+
+.hb-admin .user-form {
+    max-width: 500px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: var(--admin-card);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+}
+
+.hb-admin .user-form h2 {
+    margin-bottom: 25px;
+}
+
+.hb-admin .user-form label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.hb-admin .user-form input,
+.hb-admin .user-form select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 20px;
+    background-color: var(--admin-background);
+    color: var(--admin-text);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.hb-admin .user-form button {
+    padding: 12px 25px;
+    background-color: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.hb-admin .user-form a {
+    color: #8b5cf6;
+    text-decoration: none;
+    margin-inline-start: 15px;
+}
+
+.hb-admin .form-error {
+    color: #dc2626;
+}
+/* Login error */
+
+.hb-login .login-box .login-error {
+    background-color: #ef444415;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+}

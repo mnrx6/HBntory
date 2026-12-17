@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - HBntory{% endblock %}
+
+{% block body_class %}hb-admin-body{% endblock %}
+
+{% block content %}
+
+<main class="hb-admin light-mode">
+
+    <!-- Sidebar -->
+
+    <aside class="admin-sidebar">
+
+        <h2 dir="ltr">HB<span>ntory</span></h2>
+
+        <nav>
+            <p data-en="Administration" data-ar="الإدارة">
+                Administration
+            </p>
+
+            <div class="nav-active"
+                 data-en="Dashboard"
+                 data-ar="لوحة الإدارة">
+                Dashboard
+            </div>
+
+            <div data-en="Employees" data-ar="الموظفون">
+                Employees
+            </div>
+        </nav>
+
+    </aside>
+
+    <div class="admin-content">
+
+        <!-- Header -->
+
+        <header class="admin-header">
+
+            <h3 data-en="Admin Panel" data-ar="لوحة المدير">
+                Admin Panel
+            </h3>
+
+            <div class="admin-actions">
+
+                <button id="language-button" type="button">
+                    العربية
+                </button>
+
+                <button id="theme-button" type="button">
+                    Dark Mode
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- Statistics -->
+
+        <section class="admin-overview">
+
+            <div class="admin-heading">
+
+                <h1 data-en="User Management"
+                    data-ar="إدارة المستخدمين">
+                    User Management
+                </h1>
+
+                <button class="add-button"
+                        data-en="+ Add Employee"
+                        data-ar="+ إضافة موظف"
+                        disabled>
+                    + Add Employee
+                </button>
+
+            </div>
+
+            <div class="admin-stats">
+
+                <div class="stat-card purple-card">
+                    <p data-en="Total Employees"
+                       data-ar="إجمالي الموظفين">
+                        Total Employees
+                    </p>
+
+                    <h2>{{ total_users }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p data-en="Active Employees"
+                       data-ar="الموظفون النشطون">
+                        Active Employees
+                    </p>
+
+                    <h2>{{ active_users }}</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p data-en="Inactive Employees"
+                       data-ar="الحسابات المعطلة">
+                        Inactive Employees
+                    </p>
+
+                    <h2>{{ inactive_users }}</h2>
+                </div>
+
+                <div class="stat-card dark-card">
+                    <p data-en="Branches" data-ar="الفروع">
+                        Branches
+                    </p>
+
+                    <h2>{{ branch_count }}</h2>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="admin-workspace">
+
+            <!-- Filters -->
+
+            <div class="admin-filters">
+
+                <h3 data-en="Filters" data-ar="التصفية">
+                    Filters
+                </h3>
+
+                <input type="text"
+                       id="employee-search"
+                       placeholder="Search employees..."
+                       data-placeholder-en="Search employees..."
+                       data-placeholder-ar="البحث عن الموظفين...">
+
+                <div class="filter-options">
+
+                    <select id="branch-filter">
+
+                        <option value="all"
+                                data-en="All branches"
+                                data-ar="جميع الفروع">
+                            All branches
+                        </option>
+
+                        {% for branch in branches %}
+                            <option value="{{ branch.id }}">
+                                {{ branch.name }}
+                            </option>
+                        {% endfor %}
+
+                    </select>
+
+                    <select id="status-filter">
+
+                        <option value="all"
+                                data-en="All statuses"
+                                data-ar="جميع الحالات">
+                            All statuses
+                        </option>
+
+                        <option value="active"
+                                data-en="Active"
+                                data-ar="نشط">
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                                data-en="Inactive"
+                                data-ar="معطل">
+                            Inactive
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- Employees table -->
+
+            <div class="admin-table">
+
+                <h3 data-en="Employee List"
+                    data-ar="قائمة الموظفين">
+                    Employee List
+                </h3>
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th data-en="Username"
+                                data-ar="اسم المستخدم">
+                                Username
+                            </th>
+
+                            <th data-en="Branch" data-ar="الفرع">
+                                Branch
+                            </th>
+
+                            <th data-en="Status" data-ar="الحالة">
+                                Status
+                            </th>
+
+                            <th data-en="Actions" data-ar="الإجراءات">
+                                Actions
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                        <tr data-username="{{ user.username }}"
+                            data-branch="{{ user.branch_id }}"
+                            data-status="{{ 'active' if user.is_active else 'inactive' }}">
+
+                            <td>{{ user.username }}</td>
+
+                            <td>{{ user.branch.name if user.branch else "-" }}</td>
+
+                            <td>
+                                {% if user.is_active %}
+
+                                <span class="status-active"
+                                      data-en="Active"
+                                      data-ar="نشط">
+                                    Active
+                                </span>
+
+                                {% else %}
+
+                                <span class="status-inactive"
+                                      data-en="Inactive"
+                                      data-ar="معطل">
+                                    Inactive
+                                </span>
+
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <button data-en="Edit"
+                                        data-ar="تعديل"
+                                        disabled>
+                                    Edit
+                                </button>
+
+                                <button data-en="Password"
+                                        data-ar="كلمة المرور"
+                                        disabled>
+                                    Password
+                                </button>
+
+                                <button data-en="Disable"
+                                        data-ar="تعطيل"
+                                        disabled>
+                                    Disable
+                                </button>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}

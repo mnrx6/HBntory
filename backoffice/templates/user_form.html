@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - HBntory{% endblock %}
+
+{% block body_class %}hb-admin-body{% endblock %}
+
+{% block content %}
+
+<main class="hb-admin light-mode">
+
+    <div class="admin-content">
+
+        <!-- Header -->
+
+        <header class="admin-header">
+
+            <h2>HBntory</h2>
+
+            <div class="admin-actions">
+
+                <button id="language-button" type="button">
+                    العربية
+                </button>
+
+                <button id="theme-button" type="button">
+                    Dark Mode
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- User form -->
+
+        <section class="admin-workspace">
+
+            <div class="user-form">
+
+                {% if user %}
+
+                <h2 data-en="Edit Employee"
+                    data-ar="تعديل الموظف">
+                    Edit Employee
+                </h2>
+
+                {% else %}
+
+                <h2 data-en="Add Employee"
+                    data-ar="إضافة موظف">
+                    Add Employee
+                </h2>
+
+                {% endif %}
+
+                {% if error %}
+
+                <p class="form-error">{{ error }}</p>
+
+                {% endif %}
+
+                <form method="POST">
+
+                    <input type="hidden" name="csrf" value="{{ csrf }}">
+
+                    <label for="username"
+                           data-en="Username"
+                           data-ar="اسم المستخدم">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           value="{{ user.username if user else '' }}"
+                           maxlength="80"
+                           required>
+
+                    <label for="branch"
+                           data-en="Branch"
+                           data-ar="الفرع">
+                        Branch
+                    </label>
+
+                    <select id="branch" name="branch_id" required>
+
+                        <option value=""
+                                data-en="Select a branch"
+                                data-ar="اختر الفرع">
+                            Select a branch
+                        </option>
+
+                        {% for branch in branches %}
+
+                            <option value="{{ branch.id }}"
+                                {% if user and user.branch_id == branch.id %}
+                                    selected
+                                {% endif %}>
+
+                                {{ branch.name }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <label for="password"
+                           data-en="Password"
+                           data-ar="كلمة المرور">
+                        Password
+                    </label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           autocomplete="new-password"
+                           {% if not user %}required{% endif %}>
+
+                    {% if user %}
+
+                    <p data-en="Leave empty to keep the current password."
+                       data-ar="اترك الحقل فارغًا للاحتفاظ بكلمة المرور الحالية.">
+                        Leave empty to keep the current password.
+                    </p>
+
+                    {% endif %}
+
+                    <button type="submit"
+                            {% if preview %}disabled{% endif %}
+                            data-en="Save"
+                            data-ar="حفظ">
+                        Save
+                    </button>
+
+                    <a href="{{ back_url }}"
+                       data-en="Cancel"
+                       data-ar="إلغاء">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}
