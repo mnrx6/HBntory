@@ -22,6 +22,13 @@ Common users are redirected to their branch inventory page.
 
 Logging out clears the session.
 
+We chose session-based authentication because the Backoffice
+uses server-side rendering and browser forms.
+Flask manages signed session cookies without requiring
+a separate API token in the frontend.
+The current role, branch and account status are checked
+using the database during protected operations.
+
 ## Password Security
 
 We use Argon2id through the argon2-cffi library.
@@ -72,10 +79,23 @@ Flask uses signed session cookies. The secret key is loaded
 from an environment variable.
 
 Passwords are not stored in session cookies.
+Session cookies are signed, HttpOnly and use SameSite=Lax.
+The existing session is cleared on successful login.
 
 POST forms use CSRF tokens to validate submitted requests.
 
 The employee and admin interfaces use the same logout endpoint.
+
+## Optional Features
+
+- Arabic and English language support.
+- RTL and LTR layouts.
+- Light and dark modes.
+- Admin dashboard statistics.
+- Employee search and filters.
+- Purple theme and lavender backgrounds.
+
+These features do not affect backend authorization.
 
 ## Configuration
 
@@ -109,10 +129,19 @@ Run the user management tests:
 python -m unittest discover -s tests -p "test_users.py" -v
 ```
 
-Results:
+The previous version passed 9 authentication tests
+and 2 user-management tests.
 
-- Authentication and authorization: 9 tests passed.
-- User management: 2 tests passed.
+Latest local test results (all passed):
+
+- 10 authentication and authorization tests.
+- 6 user-management tests.
+
+Additional tests verify password changes, branch assignment,
+stock preservation after soft deletion, admin account
+protection and CSRF validation.
+
+Tests use temporary SQLite databases.
 
 Authentication and user management were also tested
 manually using MySQL.
@@ -121,6 +150,9 @@ manually using MySQL.
 
 HTTPS is not required for this educational project.
 The Dockerfile uses the Flask development server.
+
+For production, HTTPS, Secure cookies, login rate limiting
+and a production WSGI server should be configured.
 
 The complete Product API, MCP and AI service integration
 must be verified during team integration.

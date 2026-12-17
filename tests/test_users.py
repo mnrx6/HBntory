@@ -1,13 +1,14 @@
 """Test admin user management."""
 
 import unittest
+from unittest.mock import patch
 
 from argon2 import PasswordHasher
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
 from backoffice.app import create_app
-from backoffice.models import Base, Branch, User
+from backoffice.models import Base, Branch, Stock, User
 
 
 class TestUsers(unittest.TestCase):
@@ -30,13 +31,13 @@ class TestUsers(unittest.TestCase):
                 password_hash=self.hasher.hash("admin-test")
             ))
 
-        app = create_app(
+        self.app = create_app(
             sessions=self.sessions,
             secret_key="test-only"
         )
 
-        app.testing = True
-        self.client = app.test_client()
+        self.app.testing = True
+        self.client = self.app.test_client()
 
         self.client.get("/login")
 
@@ -122,6 +123,206 @@ class TestUsers(unittest.TestCase):
         })
 
         self.assertEqual(response.status_code, 400)
+
+
+
+    def create_employee(self):
+        """Create a common user through the admin route."""
+        response = self.client.post("/admin/users/new", data={
+            "username": "employee1",
+            "password": "employee-test",
+            "branch_id": 1,
+            "csrf": self.csrf
+        })
+
+        self.assertEqual(response.status_code, 303)
+
+        with self.sessions() as db:
+            user = db.scalar(
+                select(User).where(User.username == "employee1")
+            )
+            return user.id
+
+    def login_employee(self, client, password):
+        """Authenticate an employee."""
+        client.get("/login")
+
+        with client.session_transaction() as session:
+            csrf = session["csrf"]
+
+        return client.post("/login", data={
+            "username": "employee1",
+            "password": password,
+            "csrf": csrf
+        })
+
+    def seed_stock(self):
+        """Prepare stock for both branches."""
+        with self.sessions.begin() as db:
+            db.add_all([
+                Stock(branch_id=1, product_id=1, quantity=5),
+                Stock(branch_id=2, product_id=1, quantity=2)
+            ])
+
+    def test_password_and_branch_change(self):
+        """Verify password and branch modification."""
+        user_id = self.create_employee()
+        self.seed_stock()
+
+        employee = self.app.test_client()
+
+        response = self.login_employee(employee, "employee-test")
+        self.assertEqual(response.status_code, 303)
+        self.assertIn(
+            b"Riyadh inventory",
+            employee.get("/employee").data
+        )
+
+        response = self.client.post(
+            f"/admin/users/{user_id}/edit",
+            data={
+                "username": "employee1",
+                "password": "new-password",
+                "branch_id": 2,
+                "csrf": self.csrf
+            }
+        )
+
+        self.assertEqual(response.status_code, 303)
+
+        page = employee.get("/employee")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"Al Kharj inventory", page.data)
+
+        with employee.session_transaction() as session:
+            csrf = session["stock_csrf"]
+
+        with patch(
+            "backoffice.employee.get_product",
+            return_value={"id": 1, "name": "Test product"}
+        ):
+            response = employee.post("/employee", data={
+                "product": "1",
+                "quantity": "1",
+                "operation": "add",
+                "branch_id": 1,
+                "csrf": csrf
+            })
+
+        self.assertEqual(response.status_code, 303)
+
+        with self.sessions() as db:
+            self.assertEqual(db.get(Stock, (1, 1)).quantity, 5)
+            self.assertEqual(db.get(Stock, (2, 1)).quantity, 3)
+
+            user = db.get(User, user_id)
+            self.assertTrue(user.password_hash.startswith("$argon2id$"))
+            self.assertNotEqual(user.password_hash, "new-password")
+
+        fresh_client = self.app.test_client()
+
+        self.assertEqual(
+            self.login_employee(
+                fresh_client, "employee-test"
+            ).status_code, 401
+        )
+
+        self.assertEqual(
+            self.login_employee(
+                fresh_client, "new-password"
+            ).status_code, 303
+        )
+
+    def test_soft_delete_preserves_stock(self):
+        """Disable an employee without deleting stock."""
+        user_id = self.create_employee()
+        self.seed_stock()
+
+        employee = self.app.test_client()
+
+        self.assertEqual(
+            self.login_employee(
+                employee, "employee-test"
+            ).status_code, 303
+        )
+
+        response = self.client.post(
+            f"/admin/users/{user_id}/disable",
+            data={"csrf": self.csrf}
+        )
+
+        self.assertEqual(response.status_code, 303)
+
+        with self.sessions() as db:
+            user = db.get(User, user_id)
+
+            self.assertIsNotNone(user)
+            self.assertFalse(user.is_active)
+            self.assertEqual(db.get(Stock, (1, 1)).quantity, 5)
+            self.assertEqual(db.get(Stock, (2, 1)).quantity, 2)
+
+        self.assertIn(
+            employee.get("/employee").status_code,
+            (401, 403)
+        )
+
+        self.assertEqual(
+            self.login_employee(
+                employee, "employee-test"
+            ).status_code, 401
+        )
+
+    def test_admin_account_protected(self):
+        """Prevent creating or modifying the admin account."""
+        response = self.client.post("/admin/users/new", data={
+            "username": "admin",
+            "password": "other-password",
+            "branch_id": 1,
+            "csrf": self.csrf
+        })
+
+        self.assertEqual(response.status_code, 400)
+
+        with self.sessions() as db:
+            admin = db.scalar(
+                select(User).where(User.username == "admin")
+            )
+            admin_id = admin.id
+
+        for action in ("edit", "disable"):
+            response = self.client.post(
+                f"/admin/users/{admin_id}/{action}",
+                data={"csrf": self.csrf}
+            )
+
+            self.assertEqual(response.status_code, 404)
+
+        with self.sessions() as db:
+            admin = db.get(User, admin_id)
+
+            self.assertTrue(admin.is_active)
+            self.assertEqual(admin.role, "admin")
+            self.assertTrue(
+                self.hasher.verify(admin.password_hash, "admin-test")
+            )
+
+    def test_invalid_csrf(self):
+        """Reject requests with invalid CSRF tokens."""
+        response = self.client.post("/admin/users/new", data={
+            "username": "employee1",
+            "password": "employee-test",
+            "branch_id": 1,
+            "csrf": "invalid-token"
+        })
+
+        self.assertEqual(response.status_code, 400)
+
+        with self.sessions() as db:
+            user = db.scalar(
+                select(User).where(User.username == "employee1")
+            )
+
+            self.assertIsNone(user)
 
 
 if __name__ == "__main__":

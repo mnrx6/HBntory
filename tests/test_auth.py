@@ -112,6 +112,19 @@ class TestAuth(unittest.TestCase):
             self.client.get("/admin/users/new").status_code, 403
         )
 
+
+    def test_common_post_permissions(self):
+        """Reject direct admin operations from employees."""
+        self.login("employee", "employee-test")
+
+        for url in (
+            "/admin/users/new",
+            "/admin/users/1/edit",
+            "/admin/users/1/disable"
+        ):
+            response = self.client.post(url)
+            self.assertEqual(response.status_code, 403)
+
     def test_admin_stock_access(self):
         """Prevent the admin from managing stock."""
         self.login("admin", "admin-test")
@@ -119,6 +132,13 @@ class TestAuth(unittest.TestCase):
         self.assertEqual(
             self.client.get("/employee").status_code, 403
         )
+
+        response = self.client.post("/employee", data={
+            "product": "1",
+            "quantity": "1",
+            "operation": "add"
+        })
+        self.assertEqual(response.status_code, 403)
 
     def test_disabled_session(self):
         """Reject an existing session after account disabling."""
