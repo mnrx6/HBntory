@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 
 {% block title %}Admin - HBntory{% endblock %}
-
 {% block body_class %}hb-admin-body{% endblock %}
 
 {% block content %}
@@ -11,7 +10,6 @@
     <!-- Sidebar -->
 
     <aside class="admin-sidebar">
-
         <h2 dir="ltr">HB<span>ntory</span></h2>
 
         <nav>
@@ -19,17 +17,22 @@
                 Administration
             </p>
 
-            <div class="nav-active"
-                 data-en="Dashboard"
-                 data-ar="لوحة الإدارة">
-                Dashboard
+            <div class="nav-active">
+                <a href="{{ url_for('users.dashboard') }}"
+                   data-en="Dashboard"
+                   data-ar="لوحة الإدارة">
+                    Dashboard
+                </a>
             </div>
 
-            <div data-en="Employees" data-ar="الموظفون">
-                Employees
+            <div>
+                <a href="#employee-list"
+                   data-en="Employees"
+                   data-ar="الموظفون">
+                    Employees
+                </a>
             </div>
         </nav>
-
     </aside>
 
     <div class="admin-content">
@@ -52,8 +55,21 @@
                     Dark Mode
                 </button>
 
-            </div>
+                <form method="POST"
+                      action="{{ url_for('auth.logout') }}">
 
+                    <input type="hidden" name="csrf"
+                           value="{{ csrf }}">
+
+                    <button type="submit"
+                            data-en="Logout"
+                            data-ar="تسجيل الخروج">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
         </header>
 
         <!-- Statistics -->
@@ -67,12 +83,17 @@
                     User Management
                 </h1>
 
-                <button class="add-button"
-                        data-en="+ Add Employee"
-                        data-ar="+ إضافة موظف"
-                        disabled>
-                    + Add Employee
-                </button>
+                <form method="GET"
+                      action="{{ url_for('users.user_form') }}">
+
+                    <button class="add-button"
+                            type="submit"
+                            data-en="+ Add Employee"
+                            data-ar="+ إضافة موظف">
+                        + Add Employee
+                    </button>
+
+                </form>
 
             </div>
 
@@ -118,6 +139,16 @@
         </section>
 
         <section class="admin-workspace">
+
+            <!-- Messages -->
+
+            {% for message in get_flashed_messages() %}
+                <p class="admin-message" role="status"
+                   data-en="{{ message }}"
+                   data-ar="{{ 'تم حفظ الموظف بنجاح.' if message == 'Employee saved successfully.' else 'تم تعطيل الموظف بنجاح.' if message == 'Employee disabled successfully.' else message }}">
+                    {{ message }}
+                </p>
+            {% endfor %}
 
             <!-- Filters -->
 
@@ -177,13 +208,13 @@
 
             </div>
 
-            <!-- Employees table -->
+            <!-- Users table -->
 
-            <div class="admin-table">
+            <div class="admin-table" id="employee-list">
 
-                <h3 data-en="Employee List"
-                    data-ar="قائمة الموظفين">
-                    Employee List
+                <h3 data-en="User List"
+                    data-ar="قائمة المستخدمين">
+                    User List
                 </h3>
 
                 <table>
@@ -195,15 +226,18 @@
                                 Username
                             </th>
 
-                            <th data-en="Branch" data-ar="الفرع">
+                            <th data-en="Branch"
+                                data-ar="الفرع">
                                 Branch
                             </th>
 
-                            <th data-en="Status" data-ar="الحالة">
+                            <th data-en="Status"
+                                data-ar="الحالة">
                                 Status
                             </th>
 
-                            <th data-en="Actions" data-ar="الإجراءات">
+                            <th data-en="Actions"
+                                data-ar="الإجراءات">
                                 Actions
                             </th>
                         </tr>
@@ -219,46 +253,79 @@
 
                             <td>{{ user.username }}</td>
 
-                            <td>{{ user.branch.name if user.branch else "-" }}</td>
-
                             <td>
-                                {% if user.is_active %}
-
-                                <span class="status-active"
-                                      data-en="Active"
-                                      data-ar="نشط">
-                                    Active
-                                </span>
-
-                                {% else %}
-
-                                <span class="status-inactive"
-                                      data-en="Inactive"
-                                      data-ar="معطل">
-                                    Inactive
-                                </span>
-
-                                {% endif %}
+                                {{ user.branch.name if user.branch else "-" }}
                             </td>
 
                             <td>
-                                <button data-en="Edit"
-                                        data-ar="تعديل"
-                                        disabled>
-                                    Edit
-                                </button>
 
-                                <button data-en="Password"
-                                        data-ar="كلمة المرور"
-                                        disabled>
-                                    Password
-                                </button>
+                                {% if user.is_active %}
+                                    <span class="status-active"
+                                          data-en="Active"
+                                          data-ar="نشط">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="status-inactive"
+                                          data-en="Inactive"
+                                          data-ar="معطل">
+                                        Inactive
+                                    </span>
+                                {% endif %}
 
-                                <button data-en="Disable"
-                                        data-ar="تعطيل"
-                                        disabled>
-                                    Disable
-                                </button>
+                            </td>
+
+                            <td>
+
+                                {% if user.role == "common" %}
+
+                                <form method="GET"
+                                      action="{{ url_for('users.user_form', user_id=user.id) }}">
+
+                                    <button type="submit"
+                                            data-en="Edit"
+                                            data-ar="تعديل">
+                                        Edit
+                                    </button>
+
+                                </form>
+
+                                <form method="GET"
+                                      action="{{ url_for('users.user_form', user_id=user.id, _anchor='password') }}">
+
+                                    <button type="submit"
+                                            data-en="Password"
+                                            data-ar="كلمة المرور">
+                                        Password
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('users.disable_user', user_id=user.id) }}">
+
+                                    <input type="hidden"
+                                           name="csrf"
+                                           value="{{ csrf }}">
+
+                                    <button type="submit"
+                                            {% if not user.is_active %}disabled{% endif %}
+                                            data-en="Disable"
+                                            data-ar="تعطيل">
+                                        Disable
+                                    </button>
+
+                                </form>
+
+                                {% else %}
+
+                                <span data-en="Administrator"
+                                      data-ar="مدير النظام">
+                                    Administrator
+                                </span>
+
+                                {% endif %}
+
                             </td>
 
                         </tr>
