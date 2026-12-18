@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+google-adk[mcp]
+litellm>=1.84
+python-dotenv
