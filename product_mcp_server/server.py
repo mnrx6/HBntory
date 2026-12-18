@@ -4,7 +4,8 @@ from product_api import list_products, get_product_details
 mcp = FastMCP(
     "HBntory",
     host="0.0.0.0",
-    port=8002
+    port=8002,
+    stateless_http=True
     )
 
 @mcp.tool()

@@ -13,6 +13,7 @@ def list_products():
     try:
         response = httpx.get(
             f"{PRODUCT_API_URL}/api/v1/products",
+            params={"limit": 100},
             timeout=5.0
         )
         response.raise_for_status()
