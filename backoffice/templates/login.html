@@ -2,125 +2,26 @@
 
 {% block title %}Login - HBntory{% endblock %}
 
-{% block body_class %}hb-login-body{% endblock %}
-
 {% block content %}
+<section class="user-form">
+    <h1>Sign In</h1>
 
-<main class="hb-login">
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
 
-    <header class="login-header">
+    <form method="POST">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
 
-        <h2 dir="ltr">HB<span>ntory</span></h2>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+               autocomplete="username" required>
 
-        <div class="login-actions">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
 
-            <button id="language-button" type="button">
-                العربية
-            </button>
-
-            <button id="theme-button" type="button">
-                Light Mode
-            </button>
-
-        </div>
-
-    </header>
-
-    <div class="login-layout">
-
-        <section class="login-info">
-
-            <h1>
-                <span class="title-primary"
-                      data-en="Smart Inventory"
-                      data-ar="إدارة المخزون الذكية">
-                    Smart Inventory
-                </span>
-                <br>
-
-                <span data-en="Starts Here."
-                      data-ar="تبدأ من هنا.">
-                    Starts Here.
-                </span>
-            </h1>
-
-            <p data-en="Manage inventory and users across all branches in one platform."
-               data-ar="إدارة المخزون والمستخدمين عبر جميع الفروع في منصة واحدة.">
-                Manage inventory and users across all branches in one platform.
-            </p>
-
-        </section>
-
-        <section class="login-box">
-
-            <h2 data-en="Welcome back"
-                data-ar="مرحبًا بعودتك">
-                Welcome back
-            </h2>
-
-            <p data-en="Sign in to your account."
-               data-ar="سجل الدخول إلى حسابك.">
-                Sign in to your account.
-            </p>
-
-            {% if error %}
-
-            <p class="login-error"
-               role="alert"
-               data-en="{{ error }}"
-               data-ar="{{ error_ar|default(error, true) }}">
-                {{ error }}
-            </p>
-
-            {% endif %}
-
-            <form method="POST">
-
-                <input type="hidden" name="csrf" value="{{ csrf }}">
-
-                <label for="username"
-                       data-en="Username"
-                       data-ar="اسم المستخدم">
-                    Username
-                </label>
-
-                <input type="text"
-                       id="username"
-                       name="username"
-                       placeholder="Enter your username"
-                       data-placeholder-en="Enter your username"
-                       data-placeholder-ar="أدخل اسم المستخدم"
-                       autocomplete="username"
-                       required>
-
-                <label for="password"
-                       data-en="Password"
-                       data-ar="كلمة المرور">
-                    Password
-                </label>
-
-                <input type="password"
-                       id="password"
-                       name="password"
-                       placeholder="Enter your password"
-                       data-placeholder-en="Enter your password"
-                       data-placeholder-ar="أدخل كلمة المرور"
-                       autocomplete="current-password"
-                       required>
-
-                <button type="submit"
-                        {% if not csrf %}disabled{% endif %}
-                        data-en="Sign In"
-                        data-ar="تسجيل الدخول">
-                    Sign In
-                </button>
-
-            </form>
-
-        </section>
-
-    </div>
-
-</main>
-
+        <button type="submit">Sign In</button>
+    </form>
+</section>
 {% endblock %}

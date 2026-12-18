@@ -36,7 +36,6 @@ def check_csrf(keys=("csrf",)):
 
     for key in keys:
         token = session.get(key)
-
         if token and secrets.compare_digest(token.encode(), submitted):
             return
 
@@ -60,7 +59,7 @@ def current_user(db):
 
 
 def require_admin(db):
-    """Allow only the administrator to manage users."""
+    """Allow only the administrator."""
     user = current_user(db)
 
     if user.role != "admin":
@@ -77,52 +76,45 @@ def register_auth(app, sessions):
     @bp.route("/login", methods=["GET", "POST"])
     def login():
         """Authenticate a Backoffice user."""
-        if request.method == "POST":
-            check_csrf()
+        if request.method == "GET":
+            return render_template("login.html", csrf=csrf_token())
 
-            username = request.form.get("username", "").strip()
-            password = request.form.get("password", "")
+        check_csrf()
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
 
-            with sessions() as db:
-                user = db.scalar(
-                    select(User).where(User.username == username)
-                )
+        with sessions() as db:
+            user = db.scalar(
+                select(User).where(User.username == username)
+            )
 
-                password_hash = user.password_hash if user else dummy_hash
-                valid = verify_password(password_hash, password)
+            password_hash = user.password_hash if user else dummy_hash
+            valid = verify_password(password_hash, password)
 
-                if user and user.is_active and valid:
-                    session.clear()
-                    session["user_id"] = user.id
+            if not user or not user.is_active or not valid:
+                return render_template(
+                    "login.html",
+                    csrf=csrf_token(),
+                    error="Invalid username or password."
+                ), 401
 
-                    if user.role == "admin":
-                        return redirect(
-                            url_for("users.dashboard"), code=303
-                        )
+            session.clear()
 
-                    if user.role == "common":
-                        return redirect(
-                            url_for("employee.dashboard"), code=303
-                        )
+            if user.role == "admin":
+                endpoint = "users.dashboard"
+            elif user.role == "common":
+                endpoint = "employee.dashboard"
+            else:
+                abort(403)
 
-                    session.clear()
-                    abort(403)
-
-            return render_template(
-                "login.html",
-                csrf=csrf_token(),
-                error="Invalid username or password.",
-                error_ar="اسم المستخدم أو كلمة المرور غير صحيحة."
-            ), 401
-
-        return render_template("login.html", csrf=csrf_token())
+            session["user_id"] = user.id
+            return redirect(url_for(endpoint), code=303)
 
     @bp.route("/logout", methods=["POST"])
     def logout():
         """Clear the authenticated session."""
         check_csrf(("csrf", "stock_csrf"))
         session.clear()
-
         return redirect(url_for("auth.login"), code=303)
 
     app.register_blueprint(bp)

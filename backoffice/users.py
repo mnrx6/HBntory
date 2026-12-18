@@ -44,7 +44,6 @@ def save_employee(db, user=None):
         raise ValueError("Username already exists.")
 
     if user is None:
-
         if not password:
             raise ValueError("Password is required.")
 
@@ -55,11 +54,8 @@ def save_employee(db, user=None):
             branch_id=branch_id,
             is_active=True
         )
-
         db.add(user)
-
     else:
-
         user.username = username
         user.branch_id = branch_id
 
@@ -75,35 +71,14 @@ def register_users(app, sessions):
 
     @bp.route("/admin")
     def dashboard():
-        """Display users and branches."""
+        """Display users."""
         with sessions() as db:
-
             require_admin(db)
-
-            users = db.scalars(
-                select(User).order_by(User.id)
-            ).all()
-
-            branches = db.scalars(
-                select(Branch).order_by(Branch.id)
-            ).all()
-
-            employees = [
-                user for user in users if user.role == "common"
-            ]
-
-            active_users = sum(
-                1 for user in employees if user.is_active
-            )
+            users = db.scalars(select(User).order_by(User.id)).all()
 
             return render_template(
                 "admin.html",
                 users=users,
-                branches=branches,
-                total_users=len(employees),
-                active_users=active_users,
-                inactive_users=len(employees) - active_users,
-                branch_count=len(branches),
                 csrf=csrf_token()
             )
 
@@ -115,30 +90,19 @@ def register_users(app, sessions):
     @bp.route("/admin/users/<int:user_id>/edit", methods=["GET", "POST"])
     def user_form(user_id):
         """Create or edit an employee."""
-
         try:
-
             with sessions.begin() as db:
-
                 require_admin(db)
-
-                user = None
-
-                if user_id is not None:
-                    user = get_employee(db, user_id)
-
+                user = get_employee(db, user_id) if user_id is not None else None
                 error = None
 
                 if request.method == "POST":
-
                     check_csrf()
 
                     try:
                         save_employee(db, user)
-
                     except ValueError as exc:
                         error = str(exc)
-
                     else:
                         flash("Employee saved successfully.")
                         return redirect(
@@ -164,9 +128,7 @@ def register_users(app, sessions):
     @bp.route("/admin/users/<int:user_id>/disable", methods=["POST"])
     def disable_user(user_id):
         """Soft-delete a common user."""
-
         with sessions.begin() as db:
-
             require_admin(db)
             check_csrf()
 
@@ -174,7 +136,6 @@ def register_users(app, sessions):
             user.is_active = False
 
         flash("Employee disabled successfully.")
-
         return redirect(url_for("users.dashboard"), code=303)
 
     app.register_blueprint(bp)

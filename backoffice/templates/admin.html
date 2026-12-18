@@ -1,347 +1,74 @@
 {% extends "base.html" %}
 
 {% block title %}Admin - HBntory{% endblock %}
-{% block body_class %}hb-admin-body{% endblock %}
+
+{% block header %}
+<form method="POST" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">Logout</button>
+</form>
+{% endblock %}
 
 {% block content %}
-
-<main class="hb-admin light-mode">
-
-    <!-- Sidebar -->
-
-    <aside class="admin-sidebar">
-        <h2 dir="ltr">HB<span>ntory</span></h2>
-
-        <nav>
-            <p data-en="Administration" data-ar="الإدارة">
-                Administration
-            </p>
-
-            <div class="nav-active">
-                <a href="{{ url_for('users.dashboard') }}"
-                   data-en="Dashboard"
-                   data-ar="لوحة الإدارة">
-                    Dashboard
-                </a>
-            </div>
-
-            <div>
-                <a href="#employee-list"
-                   data-en="Employees"
-                   data-ar="الموظفون">
-                    Employees
-                </a>
-            </div>
-        </nav>
-    </aside>
-
-    <div class="admin-content">
-
-        <!-- Header -->
-
-        <header class="admin-header">
-
-            <h3 data-en="Admin Panel" data-ar="لوحة المدير">
-                Admin Panel
-            </h3>
-
-            <div class="admin-actions">
-
-                <button id="language-button" type="button">
-                    العربية
-                </button>
-
-                <button id="theme-button" type="button">
-                    Dark Mode
-                </button>
-
-                <form method="POST"
-                      action="{{ url_for('auth.logout') }}">
-
-                    <input type="hidden" name="csrf"
-                           value="{{ csrf }}">
-
-                    <button type="submit"
-                            data-en="Logout"
-                            data-ar="تسجيل الخروج">
-                        Logout
-                    </button>
-
-                </form>
-
-            </div>
-        </header>
-
-        <!-- Statistics -->
-
-        <section class="admin-overview">
-
-            <div class="admin-heading">
-
-                <h1 data-en="User Management"
-                    data-ar="إدارة المستخدمين">
-                    User Management
-                </h1>
-
-                <form method="GET"
-                      action="{{ url_for('users.user_form') }}">
-
-                    <button class="add-button"
-                            type="submit"
-                            data-en="+ Add Employee"
-                            data-ar="+ إضافة موظف">
-                        + Add Employee
-                    </button>
-
-                </form>
-
-            </div>
-
-            <div class="admin-stats">
-
-                <div class="stat-card purple-card">
-                    <p data-en="Total Employees"
-                       data-ar="إجمالي الموظفين">
-                        Total Employees
-                    </p>
-
-                    <h2>{{ total_users }}</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p data-en="Active Employees"
-                       data-ar="الموظفون النشطون">
-                        Active Employees
-                    </p>
-
-                    <h2>{{ active_users }}</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p data-en="Inactive Employees"
-                       data-ar="الحسابات المعطلة">
-                        Inactive Employees
-                    </p>
-
-                    <h2>{{ inactive_users }}</h2>
-                </div>
-
-                <div class="stat-card dark-card">
-                    <p data-en="Branches" data-ar="الفروع">
-                        Branches
-                    </p>
-
-                    <h2>{{ branch_count }}</h2>
-                </div>
-
-            </div>
-
-        </section>
-
-        <section class="admin-workspace">
-
-            <!-- Messages -->
-
-            {% for message in get_flashed_messages() %}
-                <p class="admin-message" role="status"
-                   data-en="{{ message }}"
-                   data-ar="{{ 'تم حفظ الموظف بنجاح.' if message == 'Employee saved successfully.' else 'تم تعطيل الموظف بنجاح.' if message == 'Employee disabled successfully.' else message }}">
-                    {{ message }}
-                </p>
-            {% endfor %}
-
-            <!-- Filters -->
-
-            <div class="admin-filters">
-
-                <h3 data-en="Filters" data-ar="التصفية">
-                    Filters
-                </h3>
-
-                <input type="text"
-                       id="employee-search"
-                       placeholder="Search employees..."
-                       data-placeholder-en="Search employees..."
-                       data-placeholder-ar="البحث عن الموظفين...">
-
-                <div class="filter-options">
-
-                    <select id="branch-filter">
-
-                        <option value="all"
-                                data-en="All branches"
-                                data-ar="جميع الفروع">
-                            All branches
-                        </option>
-
-                        {% for branch in branches %}
-                            <option value="{{ branch.id }}">
-                                {{ branch.name }}
-                            </option>
-                        {% endfor %}
-
-                    </select>
-
-                    <select id="status-filter">
-
-                        <option value="all"
-                                data-en="All statuses"
-                                data-ar="جميع الحالات">
-                            All statuses
-                        </option>
-
-                        <option value="active"
-                                data-en="Active"
-                                data-ar="نشط">
-                            Active
-                        </option>
-
-                        <option value="inactive"
-                                data-en="Inactive"
-                                data-ar="معطل">
-                            Inactive
-                        </option>
-
-                    </select>
-
-                </div>
-
-            </div>
-
-            <!-- Users table -->
-
-            <div class="admin-table" id="employee-list">
-
-                <h3 data-en="User List"
-                    data-ar="قائمة المستخدمين">
-                    User List
-                </h3>
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th data-en="Username"
-                                data-ar="اسم المستخدم">
-                                Username
-                            </th>
-
-                            <th data-en="Branch"
-                                data-ar="الفرع">
-                                Branch
-                            </th>
-
-                            <th data-en="Status"
-                                data-ar="الحالة">
-                                Status
-                            </th>
-
-                            <th data-en="Actions"
-                                data-ar="الإجراءات">
-                                Actions
-                            </th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for user in users %}
-
-                        <tr data-username="{{ user.username }}"
-                            data-branch="{{ user.branch_id }}"
-                            data-status="{{ 'active' if user.is_active else 'inactive' }}">
-
-                            <td>{{ user.username }}</td>
-
-                            <td>
-                                {{ user.branch.name if user.branch else "-" }}
-                            </td>
-
-                            <td>
-
-                                {% if user.is_active %}
-                                    <span class="status-active"
-                                          data-en="Active"
-                                          data-ar="نشط">
-                                        Active
-                                    </span>
-                                {% else %}
-                                    <span class="status-inactive"
-                                          data-en="Inactive"
-                                          data-ar="معطل">
-                                        Inactive
-                                    </span>
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                {% if user.role == "common" %}
-
-                                <form method="GET"
-                                      action="{{ url_for('users.user_form', user_id=user.id) }}">
-
-                                    <button type="submit"
-                                            data-en="Edit"
-                                            data-ar="تعديل">
-                                        Edit
-                                    </button>
-
-                                </form>
-
-                                <form method="GET"
-                                      action="{{ url_for('users.user_form', user_id=user.id, _anchor='password') }}">
-
-                                    <button type="submit"
-                                            data-en="Password"
-                                            data-ar="كلمة المرور">
-                                        Password
-                                    </button>
-
-                                </form>
-
-                                <form method="POST"
-                                      action="{{ url_for('users.disable_user', user_id=user.id) }}">
-
-                                    <input type="hidden"
-                                           name="csrf"
-                                           value="{{ csrf }}">
-
-                                    <button type="submit"
-                                            {% if not user.is_active %}disabled{% endif %}
-                                            data-en="Disable"
-                                            data-ar="تعطيل">
-                                        Disable
-                                    </button>
-
-                                </form>
-
-                                {% else %}
-
-                                <span data-en="Administrator"
-                                      data-ar="مدير النظام">
-                                    Administrator
-                                </span>
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </section>
-
+<section>
+    <div class="heading">
+        <h1>User Management</h1>
+        <a class="button" href="{{ url_for('users.user_form') }}">
+            Add Employee
+        </a>
     </div>
 
-</main>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Branch</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.branch.name if user.branch else "-" }}</td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="active">Active</span>
+                        {% else %}
+                            <span class="inactive">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.role == "common" %}
+                            <a class="button"
+                               href="{{ url_for('users.user_form', user_id=user.id) }}">
+                                Edit
+                            </a>
+
+                            <a class="button"
+                               href="{{ url_for('users.user_form', user_id=user.id, _anchor='password') }}">
+                                Password
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('users.disable_user', user_id=user.id) }}">
+                                <input type="hidden" name="csrf" value="{{ csrf }}">
+                                <button type="submit"
+                                        {% if not user.is_active %}disabled{% endif %}>
+                                    Disable
+                                </button>
+                            </form>
+                        {% else %}
+                            Administrator
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
 {% endblock %}
