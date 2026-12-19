@@ -1,0 +1,234 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f9fafc;
+    color: #0f172a;
+}
+
+/* Header */
+
+header {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 25px;
+    background: #0f172a;
+    color: white;
+}
+
+.brand,
+.account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.brand {
+    font-size: 20px;
+}
+
+.account button {
+    background: transparent;
+    border: 1px solid #64748b;
+}
+
+/* Main content */
+
+main {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 24px;
+}
+
+.heading {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+/* Login and user forms */
+
+.user-form,
+.table-wrapper {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.user-form {
+    max-width: 380px;
+    margin: 50px auto;
+    text-align: center;
+}
+
+.login-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin: auto;
+    background: #2563ea;
+    color: white;
+    border-radius: 12px;
+}
+
+.login p {
+    color: #64748b;
+}
+
+label {
+    display: block;
+    text-align: right;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px;
+    margin: 8px 0 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    text-align: right;
+    font-size: 15px;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #2563ea;
+}
+
+/* Buttons */
+
+button,
+.button {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #2563ea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+    background: #1d4ed8;
+}
+
+.user-form button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+}
+
+.user-form a {
+    display: block;
+    margin-top: 15px;
+    color: #2563ea;
+    text-decoration: none;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Users table */
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    direction: rtl;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: right;
+    direction: ltr;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+th {
+    font-size: 14px;
+}
+
+td form {
+    display: inline-block;
+}
+
+td button,
+td .button {
+    padding: 7px 10px;
+    font-size: 13px;
+}
+
+td button {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+td button:hover {
+    background: #fecaca;
+}
+
+/* Account status */
+
+.active,
+.inactive {
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+.active {
+    background: #ddf5e5;
+    color: #15803d;
+}
+
+.inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.message {
+    color: #15803d;
+}
+
+.error,
+.login .error {
+    color: #b91c1c;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 14px;
+}

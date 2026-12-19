@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}User - HBntory{% endblock %}
+
+{% block content %}
+
+<section class="user-form">
+
+    <h1>{{ "Edit User" if user else "Add User" }}</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+
+        <label for="username">Username</label>
+
+        <input type="text" id="username" name="username"
+               value="{{ user.username if user else '' }}"
+               maxlength="80" required>
+
+        <label for="branch">Branch</label>
+
+        <select id="branch" name="branch_id" required>
+
+            <option value="">Select a branch</option>
+
+            {% for branch in branches %}
+
+                <option value="{{ branch.id }}"
+                    {% if user and user.branch_id == branch.id %}
+                        selected
+                    {% endif %}>
+                    {{ branch.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label for="password">Password</label>
+
+        <input type="password" id="password" name="password"
+               autocomplete="new-password"
+               {% if not user %}required{% endif %}>
+
+        {% if user %}
+            <p>Leave empty to keep the current password.</p>
+        {% endif %}
+
+        <button type="submit">Save</button>
+
+        <a href="{{ back_url }}">Cancel</a>
+
+    </form>
+
+</section>
+
+{% endblock %}
