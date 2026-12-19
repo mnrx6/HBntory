@@ -3,25 +3,44 @@
 {% block title %}Login - HBntory{% endblock %}
 
 {% block content %}
-<section class="user-form">
-    <h1>Sign In</h1>
+
+<section class="user-form login">
+
+    <div class="login-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2 21 7v10l-9 5-9-5V7z"/>
+            <path d="M3 7l9 5 9-5M12 12v10"/>
+        </svg>
+    </div>
+
+    <h1>Welcome back</h1>
+    <p>Sign in to your HBntory account</p>
 
     {% if error %}
         <p class="error">{{ error }}</p>
     {% endif %}
 
     <form method="POST">
+
         <input type="hidden" name="csrf" value="{{ csrf }}">
 
         <label for="username">Username</label>
         <input type="text" id="username" name="username"
+               placeholder="Enter your username"
                autocomplete="username" required>
 
         <label for="password">Password</label>
         <input type="password" id="password" name="password"
+               placeholder="Enter your password"
                autocomplete="current-password" required>
 
         <button type="submit">Sign In</button>
+
     </form>
+
 </section>
+
+<footer>© 2026 HBntory</footer>
+
 {% endblock %}

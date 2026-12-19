@@ -3,22 +3,36 @@
 {% block title %}Admin - HBntory{% endblock %}
 
 {% block header %}
-<form method="POST" action="{{ url_for('auth.logout') }}">
+
+<form class="account" method="POST"
+      action="{{ url_for('auth.logout') }}">
+
+    <strong>Admin</strong>
+
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <button type="submit">Logout</button>
+
+    <button type="submit">Sign out</button>
+
 </form>
+
 {% endblock %}
 
 {% block content %}
+
 <section>
+
     <div class="heading">
+
         <h1>User Management</h1>
+
         <a class="button" href="{{ url_for('users.user_form') }}">
-            Add Employee
+            Add User +
         </a>
+
     </div>
 
     <div class="table-wrapper">
+
         <table>
             <thead>
                 <tr>
@@ -30,10 +44,16 @@
             </thead>
 
             <tbody>
+
                 {% for user in users %}
+
                 <tr>
                     <td>{{ user.username }}</td>
-                    <td>{{ user.branch.name if user.branch else "-" }}</td>
+
+                    <td>
+                        {{ user.branch.name if user.branch else "-" }}
+                    </td>
+
                     <td>
                         {% if user.is_active %}
                             <span class="active">Active</span>
@@ -41,8 +61,10 @@
                             <span class="inactive">Disabled</span>
                         {% endif %}
                     </td>
+
                     <td>
                         {% if user.role == "common" %}
+
                             <a class="button"
                                href="{{ url_for('users.user_form', user_id=user.id) }}">
                                 Edit
@@ -55,20 +77,31 @@
 
                             <form method="POST"
                                   action="{{ url_for('users.disable_user', user_id=user.id) }}">
+
                                 <input type="hidden" name="csrf" value="{{ csrf }}">
+
                                 <button type="submit"
                                         {% if not user.is_active %}disabled{% endif %}>
                                     Disable
                                 </button>
+
                             </form>
+
                         {% else %}
+
                             Administrator
+
                         {% endif %}
                     </td>
                 </tr>
+
                 {% endfor %}
+
             </tbody>
         </table>
+
     </div>
+
 </section>
+
 {% endblock %}

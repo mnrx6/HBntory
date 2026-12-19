@@ -3,13 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>{% block title %}HBntory{% endblock %}</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
     <header>
-        <h2>HBntory</h2>
+        <h2 class="brand">
+            HBntory
+            <svg width="22" height="22" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2 21 7v10l-9 5-9-5V7z"/>
+                <path d="M3 7l9 5 9-5M12 12v10"/>
+            </svg>
+        </h2>
+
         {% block header %}{% endblock %}
     </header>
 
@@ -20,5 +31,6 @@
 
         {% block content %}{% endblock %}
     </main>
+
 </body>
 </html>
