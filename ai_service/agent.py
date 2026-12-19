@@ -4,8 +4,9 @@ from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.mcp_tool import McpToolset
 from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+from pathlib import Path
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name(".env"))
 
 MCP_SERVER_URL = os.getenv(
     "MCP_SERVER_URL",
