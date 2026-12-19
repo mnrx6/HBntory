@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Google ADK local data
+.adk/
+
+# Environment variables
+.env
+
+# Virtual environments
+.venv/
