@@ -1,24 +1,26 @@
-{% extends "inventory_layout.html" %}
+{% extends "base.html" %}
 {% block title %}{{ branch }} inventory{% endblock %}
-{% block account %}
+
+{% block header %}
   {% if config.EMPLOYEE_LOGOUT_ENDPOINT %}
-    <form method="post" action="{{ url_for(config.EMPLOYEE_LOGOUT_ENDPOINT) }}">
+    <form class="account" method="post" action="{{ url_for(config.EMPLOYEE_LOGOUT_ENDPOINT) }}">
+      <strong>Employee</strong>
       <input type="hidden" name="csrf" value="{{ csrf }}">
-      <button class="logout">Sign out</button>
+      <button type="submit">Sign out</button>
     </form>
   {% endif %}
 {% endblock %}
-{% block content %}
-  <h1>{{ branch }} inventory</h1>
-  {% for message in get_flashed_messages() %}
-    <p class="notice" role="status">{{ message }}</p>
-  {% endfor %}
 
-  <section>
-    <h2>Product search</h2>
-    <form method="get" class="actions">
-      <label>Product ID or SKU <input name="product" required></label>
-      <button>Search product</button>
+{% block content %}
+  <div class="heading">
+    <h1>{{ branch }} inventory</h1>
+  </div>
+
+  <section class="table-wrapper" style="margin-bottom: 20px">
+    <h2 style="text-align: right">Product search</h2>
+    <form method="get" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+      <label style="flex: 1; min-width: 180px">Product ID or SKU <input name="product" required></label>
+      <button type="submit" style="margin-bottom: 18px">Search product</button>
     </form>
     {% if lookup %}
       <div class="result" style="overflow-x: auto">
@@ -43,28 +45,34 @@
       </div>
     {% endif %}
   </section>
-  <div class="grid"><section>
-  <h2>Products in stock</h2>
-  <table>
-    <tr><th>Product ID</th><th>Quantity</th></tr>
-    {% for item in items %}
-      <tr>
-        <td><a href="{{ url_for('employee.dashboard', product=item.product_id) }}">{{ item.product_id }}</a></td>
-        <td>{{ item.quantity }}</td>
-      </tr>
-    {% else %}
-      <tr><td colspan="2">No stock available.</td></tr>
-    {% endfor %}
-  </table>
 
-  </section><section>
-  <h2>Update stock</h2>
-  <form class="stack" method="post">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>Product ID or SKU <input name="product" required></label>
-    <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
-    <div class="actions"><button name="operation" value="add">Add units</button>
-    <button class="secondary" name="operation" value="remove">Remove units</button></div>
-  </form>
-  </section></div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start">
+    <section class="table-wrapper">
+      <h2 style="text-align: right">Products in stock</h2>
+      <table>
+        <tr><th>Product ID</th><th>Quantity</th></tr>
+        {% for item in items %}
+          <tr>
+            <td><a href="{{ url_for('employee.dashboard', product=item.product_id) }}">{{ item.product_id }}</a></td>
+            <td>{{ item.quantity }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2">No stock available.</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+
+    <section class="table-wrapper">
+      <h2 style="text-align: right">Update stock</h2>
+      <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Product ID or SKU <input name="product" required></label>
+        <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
+          <button type="submit" name="operation" value="add">Add units</button>
+          <button type="submit" name="operation" value="remove">Remove units</button>
+        </div>
+      </form>
+    </section>
+  </div>
 {% endblock %}
