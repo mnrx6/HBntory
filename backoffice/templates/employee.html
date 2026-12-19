@@ -14,14 +14,32 @@
 {% block content %}
   <style>
     main > .message {
-      text-align: right;
+      text-align: left;
       margin: 0 0 15px;
+    }
+
+    .employee-page {
+      text-align: left;
+    }
+
+    .employee-page .heading {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .employee-page label,
+    .employee-page input {
+      text-align: left;
+    }
+
+    .employee-page table {
+      direction: ltr;
     }
 
     .employee-page h2 {
       margin: 0 0 20px;
       font-size: 20px;
-      text-align: right;
+      text-align: left;
     }
 
     .employee-search {
@@ -30,7 +48,7 @@
 
     .employee-search form {
       display: flex;
-      flex-direction: row-reverse;
+      flex-direction: row;
       flex-wrap: wrap;
       align-items: flex-end;
       gap: 10px;
@@ -62,16 +80,16 @@
       align-items: stretch;
     }
 
-    .employee-stock th,
-    .employee-stock td {
-      text-align: center;
+    .employee-page th,
+    .employee-page td {
+      text-align: left;
     }
 
     .employee-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      justify-content: flex-end;
+      justify-content: flex-start;
     }
 
     .employee-actions button {
@@ -88,7 +106,7 @@
     }
   </style>
 
-  <div class="employee-page">
+  <div class="employee-page" dir="ltr">
     <div class="heading">
       <h1>{{ branch }} inventory</h1>
     </div>
