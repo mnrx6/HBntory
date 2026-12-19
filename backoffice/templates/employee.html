@@ -53,7 +53,7 @@
         <tr><th>Product ID</th><th>Quantity</th></tr>
         {% for item in items %}
           <tr>
-            <td><a href="{{ url_for('employee.dashboard', product=item.product_id) }}">{{ item.product_id }}</a></td>
+            <td>{{ item.product_id }}</td>
             <td>{{ item.quantity }}</td>
           </tr>
         {% else %}
