@@ -12,67 +12,145 @@
 {% endblock %}
 
 {% block content %}
-  <div class="heading">
-    <h1>{{ branch }} inventory</h1>
-  </div>
+  <style>
+    main > .message {
+      text-align: right;
+      margin: 0 0 15px;
+    }
 
-  <section class="table-wrapper" style="margin-bottom: 20px">
-    <h2 style="text-align: right">Product search</h2>
-    <form method="get" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
-      <label style="flex: 1; min-width: 180px">Product ID or SKU <input name="product" required></label>
-      <button type="submit" style="margin-bottom: 18px">Search product</button>
-    </form>
-    {% if lookup %}
-      <div class="result" style="overflow-x: auto">
-        <table aria-label="Product search result">
-          <thead>
-            <tr>
-              <th>Product ID</th><th>Product name</th><th>SKU</th>
-              <th>Price</th><th>Available in {{ branch }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{{ lookup.id }}</td>
-              <td>{{ lookup.name }}</td>
-              <td>{{ lookup.sku or '—' }}</td>
-              <td>{% if lookup.unit_price is defined and lookup.unit_price is not none %}{{ lookup.unit_price }} {{ lookup.currency }}{% else %}—{% endif %}</td>
-              <td>{{ lookup.quantity }}</td>
-            </tr>
-          </tbody>
-        </table>
-        {% if lookup.description %}<p>{{ lookup.description }}</p>{% endif %}
-      </div>
-    {% endif %}
-  </section>
+    .employee-page h2 {
+      margin: 0 0 20px;
+      font-size: 20px;
+      text-align: right;
+    }
 
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; align-items: start">
-    <section class="table-wrapper">
-      <h2 style="text-align: right">Products in stock</h2>
-      <table>
-        <tr><th>Product ID</th><th>Quantity</th></tr>
-        {% for item in items %}
-          <tr>
-            <td>{{ item.product_id }}</td>
-            <td>{{ item.quantity }}</td>
-          </tr>
-        {% else %}
-          <tr><td colspan="2">No stock available.</td></tr>
-        {% endfor %}
-      </table>
-    </section>
+    .employee-search {
+      margin-bottom: 20px;
+    }
 
-    <section class="table-wrapper">
-      <h2 style="text-align: right">Update stock</h2>
-      <form method="post">
-        <input type="hidden" name="csrf" value="{{ csrf }}">
+    .employee-search form {
+      display: flex;
+      flex-direction: row-reverse;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .employee-search label {
+      flex: 1;
+      min-width: min(100%, 180px);
+    }
+
+    .employee-search input {
+      margin-bottom: 0;
+    }
+
+    .employee-search button {
+      height: 45px;
+      white-space: nowrap;
+    }
+
+    .employee-search .result {
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    .employee-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .employee-stock th,
+    .employee-stock td {
+      text-align: center;
+    }
+
+    .employee-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .employee-actions button {
+      min-width: 115px;
+    }
+
+    .employee-actions button[value="remove"] {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .employee-actions button[value="remove"]:hover {
+      background: #fecaca;
+    }
+  </style>
+
+  <div class="employee-page">
+    <div class="heading">
+      <h1>{{ branch }} inventory</h1>
+    </div>
+
+    <section class="table-wrapper employee-search">
+      <h2>Product search</h2>
+      <form method="get">
         <label>Product ID or SKU <input name="product" required></label>
-        <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end">
-          <button type="submit" name="operation" value="add">Add units</button>
-          <button type="submit" name="operation" value="remove">Remove units</button>
-        </div>
+        <button type="submit">Search product</button>
       </form>
+      {% if lookup %}
+        <div class="result">
+          <table aria-label="Product search result">
+            <thead>
+              <tr>
+                <th>Product ID</th><th>Product name</th><th>SKU</th>
+                <th>Price</th><th>Available in {{ branch }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{{ lookup.id }}</td>
+                <td>{{ lookup.name }}</td>
+                <td>{{ lookup.sku or '—' }}</td>
+                <td>{% if lookup.unit_price is defined and lookup.unit_price is not none %}{{ lookup.unit_price }} {{ lookup.currency }}{% else %}—{% endif %}</td>
+                <td>{{ lookup.quantity }}</td>
+              </tr>
+            </tbody>
+          </table>
+          {% if lookup.description %}<p>{{ lookup.description }}</p>{% endif %}
+        </div>
+      {% endif %}
     </section>
+
+    <div class="employee-grid">
+      <section class="table-wrapper employee-stock">
+        <h2>Products in stock</h2>
+        <table>
+          <tr><th>Product ID</th><th>Quantity</th></tr>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.product_id }}</td>
+              <td>{{ item.quantity }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="2">No stock available.</td></tr>
+          {% endfor %}
+        </table>
+      </section>
+
+      <section class="table-wrapper">
+        <h2>Update stock</h2>
+        <form method="post">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <label>Product ID or SKU <input name="product" required></label>
+          <label>Quantity <input name="quantity" type="number" min="1" step="1" required></label>
+          <div class="employee-actions">
+            <button type="submit" name="operation" value="add">Add units</button>
+            <button type="submit" name="operation" value="remove">Remove units</button>
+          </div>
+        </form>
+      </section>
+    </div>
   </div>
 {% endblock %}
