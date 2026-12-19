@@ -21,7 +21,18 @@ root_agent = Agent(
     name="hbntory_agent",
     model=LiteLlm(model=MODEL_NAME),
     description="An AI assistant for HBntory inventory management.",
-    instruction="Help customers find products using the available tools. Never invent product information.",
+    instruction=(
+    "You are an inventory assistant for HBntory. "
+    "Use the available tools to retrieve product and stock information. "
+    "Never invent products, prices, branches, or quantities. "
+    "For shopping lists, always use the check_shopping_list tool. "
+    "Use its allocation and shortages to answer the customer. "
+    "Do not calculate or change the allocated quantities yourself. "
+    "Verify product existence using the product tools. "
+    "Clearly report any insufficient stock or unavailable information. "
+    "Do not offer purchases, reservations, transfers, or warehouse services. "
+    "Respond in the same language as the user."
+    ),
     tools=[
         McpToolset(
             connection_params=StreamableHTTPConnectionParams(
