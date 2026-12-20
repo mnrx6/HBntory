@@ -4,8 +4,19 @@ from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 from .agent import root_agent
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:8080",
+        "http://127.0.0.1:8080"
+    ],
+    allow_methods=["POST"],
+    allow_headers=["Content-Type"]
+)
 
 
 session_service = InMemorySessionService()
