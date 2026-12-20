@@ -50,4 +50,30 @@ def get_product_details(product_id):
     except httpx.RequestError:
         return {"error": "Unable to connect to Product API"}
 
-    
+
+def search_products(query: str):
+    query = query.strip().lower()
+
+    if not query:
+        return {"error": "Search query cannot be empty"}
+
+    data = list_products()
+
+    if "error" in data:
+        return data
+
+    products = data["results"]
+    matches = []
+
+    for product in products:
+        name = product["name"].lower()
+
+        if query in name:
+            matches.append({
+                "id": product["id"],
+                "name": product["name"],
+                "category": product["category"],
+                "unit_price": product["unit_price"]
+            })
+
+    return matches

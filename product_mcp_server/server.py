@@ -1,5 +1,5 @@
 from mcp.server.fastmcp import FastMCP
-from product_api import list_products, get_product_details
+from product_api import list_products, get_product_details, search_products
 import stock_tools
 from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel
@@ -64,6 +64,12 @@ def check_shopping_list(items: list[ShoppingItem]):
         )
     except SQLAlchemyError:
         return {"error": "Inventory database is unavailable"}
+
+
+@mcp.tool()
+def find_products(query: str):
+    """Search products by full or partial name and return matching product IDs, names, categories, and prices."""
+    return search_products(query)
 
 
 if __name__ == "__main__":

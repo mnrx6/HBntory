@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBntory | AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+    <div class="logo">
+        <span class="logo-icon">📦</span>
+        <h1>HBntory</h1>
+    </div>
+
+    <span class="header-label">Inventory Assistant</span>
+</header>
+<main class="container">
+
+    <section class="welcome">
+        <h2>How can we help you?</h2>
+        <p>Ask about products, prices, stock availability and branches.</p>
+    </section>
+
+    <section class="suggestions">
+        <button class="suggestion">
+            What laptops do you have?
+        </button>
+
+        <button class="suggestion">
+            Where can I find Holberton Student Laptop 14?
+        </button>
+
+        <button class="suggestion">
+            I need 6 units of Holberton Student Laptop 14.
+        </button>
+    </section>
+
+    <section class="chat-container">
+
+    <div id="chat-messages"
+         class="chat-messages"
+         role="log"
+         aria-live="polite">
+
+    <div class="message assistant">Hello! I'm the HBntory assistant. How can I help you today?</div>
+
+    </div>
+
+    <form id="chat-form" class="chat-form">
+
+        <input
+            type="text"
+            id="question"
+            placeholder="Ask about products or stock..."
+            aria-label="Your question"
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit" id="send-button">
+            Send
+        </button>
+
+    </form>
+
+</section>
+
+<p class="disclaimer">
+    Stock availability may change.
+    Please verify before visiting a branch.
+</p>
+
+</main>
+    <script src="script.js"></script>
+
+    <footer>
+    © HBntory
+</footer>
+
+</body>
+</html>
