@@ -1,0 +1,127 @@
+services:
+
+  inventory-db:
+    image: mysql:8.4
+
+    environment:
+      MYSQL_DATABASE: hbntory
+      MYSQL_USER: inventory
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_HOST: "%"
+
+    volumes:
+      - inventory_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+
+  inventory-init:
+    build: ./backoffice
+
+    command: ["python", "-m", "backoffice.init_db"]
+
+    environment:
+      MYSQL_HOST: inventory-db
+      MYSQL_PORT: 3306
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      PRODUCT_API_URL: ${PRODUCT_API_URL:?Set PRODUCT_API_URL}
+
+    depends_on:
+      inventory-db:
+        condition: service_healthy
+
+
+  backoffice:
+    build: ./backoffice
+
+    ports:
+      - "127.0.0.1:5002:5002"
+
+    environment:
+      MYSQL_HOST: inventory-db
+      MYSQL_PORT: 3306
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      PRODUCT_API_URL: ${PRODUCT_API_URL:?Set PRODUCT_API_URL}
+
+    depends_on:
+      inventory-init:
+        condition: service_completed_successfully
+
+
+  mcp-init:
+    build: ./product_mcp_server
+
+    command: ["python", "init_mcp_user.py"]
+
+    environment:
+      MYSQL_HOST: inventory-db
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MCP_MYSQL_PASSWORD: ${MCP_MYSQL_PASSWORD:?Set MCP_MYSQL_PASSWORD}
+
+    depends_on:
+      inventory-init:
+        condition: service_completed_successfully
+
+
+  product_mcp_server:
+    build: ./product_mcp_server
+
+    environment:
+      MYSQL_HOST: inventory-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: hbntory
+      MYSQL_USER: mcp_reader
+      MYSQL_PASSWORD: ${MCP_MYSQL_PASSWORD:?Set MCP_MYSQL_PASSWORD}
+      PRODUCT_API_URL: ${PRODUCT_API_URL:?Set PRODUCT_API_URL}
+
+    depends_on:
+      mcp-init:
+        condition: service_completed_successfully
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8002), 3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+
+  ai_service:
+    build: ./ai_service
+
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?Set GROQ_API_KEY}
+      GROQ_MODEL: ${GROQ_MODEL:-groq/openai/gpt-oss-20b}
+      MCP_SERVER_URL: http://product_mcp_server:8002/mcp
+
+    depends_on:
+      product_mcp_server:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+
+  client_web:
+    build: ./client_web
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      ai_service:
+        condition: service_healthy
+
+
+volumes:
+  inventory_data:
