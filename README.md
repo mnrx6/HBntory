@@ -1,139 +1,125 @@
 # HBntory
 
-HBntory is an inventory management platform for a company with different branches. Employees manage stock in their own branch, the admin manages employee accounts, and customers can ask an AI assistant about products and stock.
+HBntory is a simple inventory system for a company with different branches.
 
-## What can we do with HBntory?
+- The admin manages employee accounts.
+- Employees check, add and remove stock in their own branch.
+- Customers ask an AI assistant about products and stock without signing in.
 
-- Admin: create, list, edit and disable employee accounts, change passwords, and assign employees to branches.
-- Employee: search for a product by ID or SKU, view branch stock, add units, and remove units.
-- Customer: ask about products, available quantities, branches, or a shopping list without signing in.
+We get product details from the external Product API. Our database stores product IDs and stock quantities, not names or prices.
 
-Product information comes from the external Product API. We only store the product ID and the stock quantity in our database, so we do not copy product names, descriptions, or prices.
+## What we use
 
-## Technologies
-
-| Part | Technology |
+| Part | Tools |
 | --- | --- |
-| Backoffice | Python, Flask, Jinja, HTML and CSS |
-| Database | MySQL 8.4, SQLAlchemy and PyMySQL |
-| Authentication | Flask sessions and Argon2id |
-| Product MCP server | Python, FastMCP and HTTPX |
-| AI service | FastAPI, Google ADK, LiteLLM and Groq |
-| Client web | HTML, CSS, JavaScript and Nginx |
-| Deployment | Docker and Docker Compose |
+| Backoffice | Flask, Jinja, HTML and CSS |
+| Database | MySQL and SQLAlchemy |
+| Login | Flask sessions and Argon2id |
+| MCP | FastMCP and HTTPX |
+| AI | FastAPI, Google ADK and LiteLLM |
+| Customer page | HTML, CSS, JavaScript and Nginx |
+| Running the services | Docker Compose |
 
-## Project structure
+## Project folders
 
-```text
-HBntory/
-├── backoffice/           # Admin and employee pages
-├── product_mcp_server/   # Product and stock tools
-├── ai_service/           # AI agent and query endpoint
-├── client_web/           # Customer web page
-├── docs/                 # System and database documentation
-├── tests/                # Backoffice tests
-├── compose.inventory.yaml
-├── docker-compose.yml
-└── .env.example
-```
+| Folder | What is inside? |
+| --- | --- |
+| backoffice | Login, admin pages and employee stock |
+| product_mcp_server | Product and stock tools for the AI |
+| ai_service | AI agent and query API |
+| client_web | Customer page |
+| docs | Project documentation |
+| tests | Backoffice tests |
 
-Read the [architecture document](docs/architecture.md) to see how everything connects, the decisions we made, and our MVP.
+## How to run it
 
-## How to run the project
+You need Git, Docker with Docker Compose, and a key for the AI model. If you use WSL, start Docker Desktop first and enable WSL integration.
 
-### 1. Requirements
+### 1. Start the Product API
 
-You need Git, Docker with Docker Compose, and a Groq API key. If you use Windows with WSL, make sure Docker Desktop is running and WSL integration is enabled.
-
-### 2. Start the external Product API
-
-Holberton provides the read-only Product API in a separate repository. From your home directory, run:
+Holberton gives us the Product API in a separate repository.
 
 ```bash
+cd ~
 git clone https://github.com/hbtn-edu/hbntory-products-api.git
 cd hbntory-products-api
 docker compose up --build -d
 curl http://localhost:5001/health
 ```
 
-If you already cloned the repository, go to its folder instead of cloning it again. The API should return a healthy response before you start HBntory.
+If you already cloned it, just open its folder and start it.
 
-### 3. Get HBntory
-
-From your home directory:
+### 2. Get our project
 
 ```bash
+cd ~
 git clone https://github.com/mnrx6/HBntory.git
 cd HBntory
 ```
 
-If you already have the repository, use `cd ~/HBntory` and `git pull origin main`.
+If you already have the project, run `git pull origin main` inside it.
 
-### 4. Set up the environment
+### 3. Set up the environment
 
-For a new setup, copy the example file:
+On your first setup:
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and fill in your own values:
+Open `.env` and fill in the values.
 
-| Variable | What it is for |
+| Variable | What it does |
 | --- | --- |
 | MYSQL_ROOT_PASSWORD | MySQL root password |
-| MYSQL_PASSWORD | Backoffice database user password |
-| MCP_MYSQL_PASSWORD | Password for the read-only MCP database user |
-| SECRET_KEY | Secret used to sign Flask sessions |
-| ADMIN_PASSWORD | Password for the first admin account |
-| PRODUCT_API_URL | Address of the external Product API |
-| GROQ_API_KEY | Key for the AI model |
-| GROQ_MODEL | Model name; the example file includes a default |
+| MYSQL_PASSWORD | Backoffice database password |
+| MCP_MYSQL_PASSWORD | Password for the MCP read-only user |
+| SECRET_KEY | Flask session secret |
+| ADMIN_PASSWORD | First admin password |
+| PRODUCT_API_URL | Product API address |
+| OPENROUTER_API_KEY | API key used by the current Docker AI service |
+| GROQ_MODEL | Model name used by LiteLLM |
 
-For Docker Desktop, the Product API address in the example is `http://host.docker.internal:5001`. On another Docker setup, use a host address that is reachable from the containers.
+The current Compose file uses `OPENROUTER_API_KEY`, but `.env.example` still shows the old Groq settings. Add the OpenRouter key to your local `.env` and set `GROQ_MODEL` to the OpenRouter model ID chosen by the team. The model name and key need to match.
 
-You can generate a Flask secret with:
+With Docker Desktop, keep `PRODUCT_API_URL=http://host.docker.internal:5001`. Other Docker setups need a host address reachable from the containers.
+
+For a new Flask secret, run:
 
 ```bash
 python3 -c 'import secrets; print(secrets.token_hex(32))'
 ```
 
-Do not commit `.env` or share your passwords and API keys. If you already have a MySQL volume from the earlier inventory-only setup, keep its original database passwords. Do not overwrite an existing `.env` or delete the volume just to start the new services.
+Do not upload `.env` to GitHub. If you already have a database, keep its original passwords and volume.
 
-### 5. Start all HBntory services
+### 4. Start HBntory
 
 ```bash
 docker compose up --build -d
 docker compose ps -a
 ```
 
-Use `sudo` for the Docker commands if your machine requires it.
+Use `sudo` if your Docker setup needs it. The two setup services, `inventory-init` and `mcp-init`, should finish with exit code 0. The other services should keep running. If setup fails, check the logs before changing or deleting anything.
 
-The initialization services create the starting database records and the read-only MCP database user. They should exit successfully after setup. The other services should stay running. If MySQL was initialized using an older Compose file, check the initialization logs if the MCP user cannot be created.
+### 5. Open the project
 
-### 6. Open the pages
+- Backoffice: http://localhost:5002
+- Customer web: http://localhost:8080
+- Product API health: http://localhost:5001/health
 
-| Page or service | Address |
-| --- | --- |
-| Backoffice | http://localhost:5002 |
-| Customer web | http://localhost:8080 |
-| External Product API | http://localhost:5001/health |
+Sign in with `admin` and the admin password set when the database was first created. Create an employee and assign them to a branch.
 
-The AI service runs on port 8000 and the MCP server runs on port 8002 inside the Docker network. They do not need to be open to the host browser. MySQL uses port 3306 inside the network.
-
-Sign in to the Backoffice with the username `admin` and the admin password you set for the first initialization.
-
-### 7. Stop the project
+### 6. Stop it
 
 ```bash
 docker compose down
 ```
 
-This keeps the database volume. Do not add `-v` unless you intentionally want to delete the stored database.
+This keeps the database. Do not use `-v` unless you really want to delete its stored data.
 
 ## How to test it
 
-Run the Backoffice tests from the HBntory folder:
+Run the Backoffice tests from the project folder:
 
 ```bash
 python3 -m venv .venv
@@ -142,9 +128,9 @@ python -m pip install -r backoffice/requirements.txt pytest
 python -m pytest -v tests/
 ```
 
-The tests use temporary SQLite databases. They cover authentication, user management and stock operations.
+The tests use temporary SQLite databases for login, user management and stock operations.
 
-You can also test the MCP server directly while the Docker services are running:
+To test MCP on its own while Docker is running:
 
 ```bash
 docker compose exec -T product_mcp_server python - <<'PY'
@@ -153,22 +139,16 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 async def main():
-    async with streamablehttp_client(
-        "http://127.0.0.1:8002/mcp"
-    ) as (read, write, _):
-        async with ClientSession(read, write) as session:
+    async with streamablehttp_client("http://127.0.0.1:8002/mcp") as (r, w, _):
+        async with ClientSession(r, w) as session:
             await session.initialize()
-            tools = await session.list_tools()
-            print([tool.name for tool in tools.tools])
-            print(await session.call_tool("list_branches", {}))
-            print(await session.call_tool("get_product", {"product_id": 1}))
             print(await session.call_tool("get_stock_by_id", {"product_id": 1}))
 
 asyncio.run(main())
 PY
 ```
 
-The MCP test does not need an AI model call. To test the customer request through the web server and the AI service, run:
+To test the customer API through the web server:
 
 ```bash
 curl -X POST http://localhost:8080/query \
@@ -176,34 +156,33 @@ curl -X POST http://localhost:8080/query \
   -d '{"question":"Which branch has the Holberton Student Laptop 14?"}'
 ```
 
-Try these cases in the browser too:
+Try the following in the browser:
 
-- Create a common user and assign them to Riyadh.
-- Sign in as that user and add or remove stock.
-- Try to remove more units than are available.
-- Check that stock in Al Kharj has not changed.
-- Disable the account and check that it cannot sign in.
-- Ask the customer assistant which branch has a product, or whether a shopping list is available.
+- Add an employee and assign them to Riyadh.
+- Sign in as the employee and add or remove stock.
+- Try to remove more stock than you have.
+- Check that the other branch's stock does not change.
+- Disable the employee and try to sign in again.
+- Ask the customer assistant about products, branches and a shopping list.
 
-Check service logs if something is not working:
+If something fails, check the logs:
 
 ```bash
 docker compose logs --tail=100
 ```
 
-The full Docker integration still needs to be checked on a running setup. The result of a customer query also depends on the external Product API and the AI service being available.
+We need to check the full system together, not only the Backoffice tests. The AI needs a working model and Product API.
 
 ## Documentation
 
-- [System architecture and decisions](docs/architecture.md)
-- [Database design and ERD](docs/database.md)
-- [Authentication and user management](docs/authentication.md)
+- [Architecture](docs/architecture.md): how the whole system works.
+- [Database](docs/database.md): how we store stock and link branches and users.
+- [Authentication](docs/authentication.md): how login and user permissions work.
 
 ## Team
 
-| Team member | Main responsibility |
+| Member | Main work |
 | --- | --- |
-| Bandar (Bandar197) | Database design, branch inventory and employee stock operations |
-| Saad (saadabdullah1420-oss) | Backoffice authentication, permissions and admin user management |
-| Abdulrahman (mnrx6) | Product MCP server, AI service, customer web and Docker integration |
-
+| Bandar (Bandar197) | Database, branch stock and employee inventory |
+| Saad (saadabdullah1420-oss) | Login, roles and admin user management |
+| Abdulrahman (mnrx6) | MCP, AI, customer web and Docker Compose |
