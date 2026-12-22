@@ -138,4 +138,26 @@ def register_users(app, sessions):
         flash("Employee disabled successfully.")
         return redirect(url_for("users.dashboard"), code=303)
 
+    @bp.route("/admin/branches/new", methods=["POST"])
+    def add_branch():
+        """Create a branch for employee assignments."""
+        try:
+            with sessions.begin() as db:
+                require_admin(db)
+                check_csrf()
+                name = request.form.get("name", "").strip()
+
+                if not name or len(name) > 80:
+                    flash("Enter a valid branch name.")
+                    return redirect(url_for("users.dashboard"), code=303)
+
+                db.add(Branch(name=name))
+
+        except IntegrityError:
+            flash("Branch already exists.")
+        else:
+            flash("Branch added successfully.")
+
+        return redirect(url_for("users.dashboard"), code=303)
+
     app.register_blueprint(bp)
