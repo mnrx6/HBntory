@@ -325,5 +325,105 @@ class TestUsers(unittest.TestCase):
             self.assertIsNone(user)
 
 
+    def test_add_branch(self):
+        """Create a branch and make it available to employees."""
+        response = self.client.get("/admin")
+        self.assertIn(b"Add Branch", response.data)
+
+        response = self.client.post("/admin/branches/new", data={
+            "name": "  Jeddah  ",
+            "csrf": self.csrf
+        }, follow_redirects=True)
+
+        self.assertIn(b"Branch added successfully.", response.data)
+
+        with self.sessions() as db:
+            branch = db.scalar(
+                select(Branch).where(Branch.name == "Jeddah")
+            )
+            self.assertIsNotNone(branch)
+            branch_id = branch.id
+            self.assertIsNone(db.scalar(
+                select(Stock).where(Stock.branch_id == branch_id)
+            ))
+
+        self.assertIn(
+            b"Jeddah", self.client.get("/admin/users/new").data
+        )
+
+        response = self.client.post("/admin/users/new", data={
+            "username": "jeddah_employee",
+            "password": "employee-test",
+            "branch_id": branch_id,
+            "csrf": self.csrf
+        })
+        self.assertEqual(response.status_code, 303)
+
+        with self.sessions() as db:
+            user = db.scalar(select(User).where(
+                User.username == "jeddah_employee"
+            ))
+            self.assertEqual(user.branch_id, branch_id)
+
+    def test_duplicate_branch(self):
+        """Reject a duplicate branch name."""
+        response = self.client.post("/admin/branches/new", data={
+            "name": "Riyadh",
+            "csrf": self.csrf
+        }, follow_redirects=True)
+
+        self.assertIn(b"Branch already exists.", response.data)
+
+        with self.sessions() as db:
+            branches = db.scalars(select(Branch)).all()
+            self.assertEqual(len(branches), 2)
+
+    def test_invalid_branch_name(self):
+        """Reject empty and overlong branch names."""
+        for name in ("", "   ", "x" * 81):
+            response = self.client.post("/admin/branches/new", data={
+                "name": name,
+                "csrf": self.csrf
+            }, follow_redirects=True)
+            self.assertIn(b"Enter a valid branch name.", response.data)
+
+        with self.sessions() as db:
+            self.assertEqual(len(db.scalars(select(Branch)).all()), 2)
+
+    def test_branch_invalid_csrf(self):
+        """Reject branch creation without a valid CSRF token."""
+        response = self.client.post("/admin/branches/new", data={
+            "name": "Jeddah",
+            "csrf": "invalid-token"
+        })
+        self.assertEqual(response.status_code, 400)
+
+        with self.sessions() as db:
+            self.assertEqual(len(db.scalars(select(Branch)).all()), 2)
+
+    def test_branch_permissions(self):
+        """Prevent employees and anonymous users from adding branches."""
+        self.create_employee()
+        employee = self.app.test_client()
+        self.login_employee(employee, "employee-test")
+        with employee.session_transaction() as session:
+            session["csrf"] = "employee-csrf"
+
+        csrf = "employee-csrf"
+
+        response = employee.post("/admin/branches/new", data={
+            "name": "Jeddah",
+            "csrf": csrf
+        })
+        self.assertEqual(response.status_code, 403)
+
+        response = self.app.test_client().post(
+            "/admin/branches/new", data={"name": "Jeddah"}
+        )
+        self.assertEqual(response.status_code, 401)
+
+        with self.sessions() as db:
+            self.assertEqual(len(db.scalars(select(Branch)).all()), 2)
+
 if __name__ == "__main__":
     unittest.main()
